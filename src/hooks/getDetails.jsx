@@ -43,7 +43,7 @@ export const useMovieDetails = (id, category) => {
                 console.warn("⚠️ No data returned from FetchMovies.");
             }
         } catch (err) {
-            console.error(`❌ Fetch failed for: category=${category}, id=${id}`, err);
+            console.error(` Fetch failed for: category=${category}, id=${id}`, err);
             setError(err);
         } finally {
             setLoading(false);

@@ -1,6 +1,6 @@
 import React from 'react';
 
-export const FetchMovies = (endpoint) => {
+export const FetchMovies = async (endpoint) => {
   const apiKey = import.meta.env.VITE_SOME_KEY; // Keep API key logic the same
 	const endUrl = import.meta.env.VITE_FETCH_URL;
  
@@ -14,20 +14,16 @@ export const FetchMovies = (endpoint) => {
     },
   };
 
-  return fetch(endPointUrl, options)
-  .then((response) => {
-    if (!response.ok) {
-      throw new Error(`Error: ${response.status}`);
-    }
-    return response.json();
-  })
-  .then((data) => {
- 
-    // Return `results` if present, otherwise return `data` directly
-    return data.results || data;
-  })
-  .catch((error) => {
-    console.error("Failed to fetch movies:", error);
-    return null; // Return null on error
-  });
+  try {
+		const response = await fetch(endPointUrl, options);
+		if (!response.ok) {
+			throw new Error(`Error: ${response.status}`);
+		}
+		const data = await response.json();
+		console.log(data);
+		return data;
+	} catch (error) {
+		console.error("Failed to fetch movies:", error);
+		return null;
+	}
 };

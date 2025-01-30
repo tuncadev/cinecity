@@ -12,11 +12,11 @@ export const FavoritesCard = ({ movie, category, onRemove }) => {
     return (
         <div className="relative max-w-full sm:max-w-[250px] border rounded-lg shadow-sm bg-gray-800 border-gray-700 m-3 hover:shadow-xl hover:shadow-sky-800/60">
             <button
-                onClick={() => {
-                    toggleFavorite(movie.id, category);
-                    if (onRemove) onRemove();
-                     // Update count after removing
-                }}
+									onClick={() => {
+										toggleFavorite(movie.id, category);
+										onRemove();
+								}}
+						
                 className="group absolute hover:bg-pink-500 right-2 top-2 shadow-md py-1 px-2 hover:cursor-pointer bg-gray-200 rounded flex items-center justify-center"
             >
                 <i

@@ -25,7 +25,7 @@ export const useGenresStore = create((set) => ({
                 error: null,
             });
         } catch (err) {
-            console.error("❌ Failed to fetch genres", err);
+            console.error(" Failed to fetch genres", err);
             set({ loading: false, error: err });
         }
     },

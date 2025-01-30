@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
 const useFavorites = () => {
     const getFavoritesFromLocalStorage = () => {
@@ -8,26 +8,29 @@ const useFavorites = () => {
     const [favorites, setFavorites] = useState(getFavoritesFromLocalStorage);
 
     const toggleFavorite = (movieId, category) => {
-
-
         let storedFavorites = getFavoritesFromLocalStorage();
 
         const exists = storedFavorites.some(fav => fav.id === movieId && fav.category === category);
 
         if (exists) {
-            // Remove from favorites
             storedFavorites = storedFavorites.filter(fav => !(fav.id === movieId && fav.category === category));
-
         } else {
-            // Add to favorites
             storedFavorites.push({ id: movieId, category });
-
         }
 
-        // Update localStorage
         localStorage.setItem("favorites", JSON.stringify(storedFavorites));
 
-        // Update React state
+        // Ensure React state updates correctly
+        setFavorites([...storedFavorites]);
+    };
+
+    const removeFavorite = (movieId, category) => {
+        let storedFavorites = getFavoritesFromLocalStorage();
+        storedFavorites = storedFavorites.filter(fav => !(fav.id === movieId && fav.category === category));
+
+        localStorage.setItem("favorites", JSON.stringify(storedFavorites));
+
+        // Ensure React state updates correctly
         setFavorites([...storedFavorites]);
     };
 
@@ -35,7 +38,7 @@ const useFavorites = () => {
         return favorites.some(fav => fav.id === movieId && fav.category === category);
     };
 
-    return { favorites, toggleFavorite, isFavorite };
+    return { favorites, toggleFavorite, removeFavorite, isFavorite };
 };
 
 export default useFavorites;

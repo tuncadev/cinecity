@@ -11,16 +11,15 @@ const MovieCardComponent = ({ movie, category }) => {
 		const validId = movie?.id ? movie.id : null;
 		const validCategory = category || "movie";
 		
-
+		const movieVotes = movie?.vote_count ? movie.vote_count : "";
 		const { movieGenres, tvGenres, loading } = useGenresStore();
 
 
     const genreNames = movie.genre_ids
-        ?.map((id) => (category === "movie" ? movieGenres[id] : tvGenres[id]))
-        .filter(Boolean) // Remove undefined values
-        .join(", ");
+			?.map((id) => (category === "movie" ? movieGenres[id] : tvGenres[id]))
+			.filter(Boolean); // Returns an array of genre names
 
-		// ✅ Logs movie details only when they change
+
 		const sortCategory = localStorage.getItem("sort") || "";
  
     const getPosterPath = (posterPath) => {
@@ -41,10 +40,17 @@ const MovieCardComponent = ({ movie, category }) => {
         <div className="relative max-w-full sm:max-w-[250px] border rounded-lg shadow-sm bg-gray-800 border-gray-700 m-3 hover:shadow-xl hover:shadow-sky-800/60">
 					{sortCategory && (
 						<div className="absolute top-2 left-2  text-xs ">
-							<div className=" py-1 px-4 rounded bg-amber-300 text-gray-700 ">
+							<div className={`
+								${sortCategory === "Top rated" && "bg-red-500 text-gray-100" } 
+								${sortCategory === "Popular" && "bg-amber-500 text-gray-900"} 
+								${sortCategory === "Upcoming" && "bg-green-600 text-gray-900"}
+								py-1 px-4 rounded`}>
 								{sortCategory}
 							</div>
-							<div className=" mt-1 text-left px-4 rounded bg-sky-200 text-gray-800"><i className="fa-solid fa-star mr-2 text-amber-500 dark:text-sky-100"></i> {movie.vote_average} </div>
+							<div className=" mt-1 text-left px-4 rounded bg-sky-200 text-gray-800">
+								<i className="fa-solid fa-star mr-2 text-amber-500 dark:text-sky-100"></i> 
+								{movie.vote_average} 
+								<span className="text-[10px]"> ({movieVotes} votes)</span></div>
 						</div>
 
 					)}
@@ -62,13 +68,21 @@ const MovieCardComponent = ({ movie, category }) => {
                 <img className="rounded-t-lg" src={getPosterPath(movie.poster_path)} alt={movie.name} />
             </Link>
 
-            <div className="p-2 text-xs text-gray-300 flex flex-wrap justify-center items-center gap-1 border-b border-b-sky-900/20">
-	
-						<div className="movie-card">
-            <h3>{movie.title || movie.name}</h3>
-            <p>{loading ? "Loading genres..." : genreNames}</p>
-        </div>
-            </div>
+     
+							<div className="mt-2 flex gap-1 flex-wrap justify-center">
+							{loading ? (	
+								<p>Loading genres...</p>
+							) : (
+								genreNames &&
+								genreNames.map((genre, index) => (
+									<span key={index} className="bg-sky-300 py-[3px] px-3 rounded text-[10px] text-sky-900">
+										{genre}
+									</span>
+								))
+							)}
+							</div>
+		 
+
 
             <div className="p-5">
                 <Link to={`/${category}/${movie.id}`} state={{ category: category }}>

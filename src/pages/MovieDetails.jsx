@@ -5,6 +5,7 @@ import defaultThumb from "../assets/images/default-thumb.jpg"
 import useFavorites from "../hooks/useFavorites";
 
 export const MovieDetails = () => {
+	
 	const { favorites, toggleFavorite, isFavorite } = useFavorites();
 	const getPosterPath = (posterPath) => {
 		return posterPath
@@ -24,11 +25,14 @@ export const MovieDetails = () => {
   : "";
 
 	const movieVotes = movie?.vote_count ? movie.vote_count : "";
-	const releaseDate = movie?.release_date ? movie.release_date : "";
-	const formattedDate = releaseDate
+	const releaseDate = movie?.release_date ? movie.release_date : movie?.first_air_date;
+	const dateText = movie?.release_date ? "Release date: " : "First air date: ";
+	const formattedDate = releaseDate 
   ? releaseDate.split("-").slice(1).join("-") + `-${releaseDate.split("-")[0]}`
   : "Invalid date";
-
+	const lastAirDate = movie?.last_air_date ? movie?.last_air_date.split("-").slice(1).join("-") + `-${movie?.last_air_date.split("-")[0]}`
+	: "";
+	const nextEpisodeAir = movie?.next_episode_to_air ? movie?.next_episode_to_air.air_date.split("-").slice(1).join("-") + `-${movie?.next_episode_to_air.air_date.split("-")[0]}` : "";
   useEffect(() => {
     async function loadMovieDetails() {
       if (!category || !id) {
@@ -58,23 +62,34 @@ export const MovieDetails = () => {
 			<div className="">
 				<img
 					src={getPosterPath(movie.poster_path)}
-					alt={movie.title}
+					alt={movie.title || movie.name}
 					className="rounded-lg  max-w-[560px]"
 				/>
 			</div>
 			<div className="flex flex-col py-4 px-3 text-center sm:text-left">
 				<div className="flex items-center gap-4">
-					<h1 className="font-bold text-3xl text-sky-700 dark:text-sky-300">{movie.title}</h1>
+					<h1 className="font-bold text-3xl text-sky-700 dark:text-sky-300">
+						{movie.title || movie.name}
+					</h1>
 					<button
-						onClick={() => toggleFavorite(movie.id)}
-						className={`group ${isFavorite(movie.id) ? 'bg-pink-700' : 'fa-regular dark:bg-sky-100 bg-sky-600 '} hover:bg-pink-500 right-2 top-2 shadow-md py-1 px-2 hover:cursor-pointer rounded flex items-center justify-center`}
+						onClick={() => toggleFavorite(movie.id, category)}
+						className={`group ${isFavorite(movie.id, category)  ? 'bg-pink-700' : 'fa-regular dark:bg-sky-100 bg-sky-600 '} hover:bg-pink-500 right-2 top-2 shadow-md py-1 px-2 hover:cursor-pointer rounded flex items-center justify-center`}
 						>
 						<i
-							className={`fa-bookmark ${isFavorite(movie.id) ? 'fa-solid text-sky-100' : 'fa-regular dark:text-pink-600 text-sky-100'} group-hover:text-white`}
-							title={isFavorite(movie.id) ? `Remove from favorites` : `Add to favorites`}></i>
+							className={`fa-bookmark ${isFavorite(movie.id, category)  ? 'fa-solid text-sky-100' : 'fa-regular dark:text-pink-600 text-sky-100'} group-hover:text-white`}
+							title={isFavorite(movie.id, category)  ? `Remove from favorites` : `Add to favorites`}></i>
 					</button>
 				</div>
-				<span className="text-xs  dark:text-sky-100">Release date: {formattedDate}</span>
+				<span className="text-xs  dark:text-sky-100">
+					{dateText} {formattedDate}</span>
+					{movie.last_air_date && (
+						<span className="text-xs  dark:text-sky-100">
+							Last air date: {lastAirDate}
+						</span>
+					)}
+					{movie.next_episode_to_air && (
+						<span className="text-xs  dark:text-sky-100">  Next episode: {nextEpisodeAir}</span>
+					)}
 				{ movie.title !== movie.original_title ? 
 					<h2 className="text-xs">
 						<span className="font-semibold text-amber-700  dark:text-sky-100">Original title: </span>
