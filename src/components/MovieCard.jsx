@@ -1,20 +1,26 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import defaultThumb from "../assets/images/default-thumb.jpg";
-import { useMovieDetails } from "../hooks/getDetails";
+
 import useFavorites from "../hooks/useFavorites";
 import React, { memo } from "react";
+import { useGenresStore } from "../store/useGenresStore";
 
 const MovieCardComponent = ({ movie, category }) => {
     const { favorites, toggleFavorite, isFavorite } = useFavorites();
 		const validId = movie?.id ? movie.id : null;
 		const validCategory = category || "movie";
-		const { movieDetails, loading } = useMovieDetails(
-			validId && validCategory ? validId : null, 
-			validCategory
-		);
+		
+
+		const { movieGenres, tvGenres, loading } = useGenresStore();
 
 
+    const genreNames = movie.genre_ids
+        ?.map((id) => (category === "movie" ? movieGenres[id] : tvGenres[id]))
+        .filter(Boolean) // Remove undefined values
+        .join(", ");
+
+		// ✅ Logs movie details only when they change
 		const sortCategory = localStorage.getItem("sort") || "";
  
     const getPosterPath = (posterPath) => {
@@ -34,7 +40,13 @@ const MovieCardComponent = ({ movie, category }) => {
     return (
         <div className="relative max-w-full sm:max-w-[250px] border rounded-lg shadow-sm bg-gray-800 border-gray-700 m-3 hover:shadow-xl hover:shadow-sky-800/60">
 					{sortCategory && (
-						<div className="absolute left-2 rounded top-2 text-xs py-1 px-4 bg-amber-300 text-gray-700">{sortCategory}</div>
+						<div className="absolute top-2 left-2  text-xs ">
+							<div className=" py-1 px-4 rounded bg-amber-300 text-gray-700 ">
+								{sortCategory}
+							</div>
+							<div className=" mt-1 text-left px-4 rounded bg-sky-200 text-gray-800"><i className="fa-solid fa-star mr-2 text-amber-500 dark:text-sky-100"></i> {movie.vote_average} </div>
+						</div>
+
 					)}
 					
             <button
@@ -51,8 +63,11 @@ const MovieCardComponent = ({ movie, category }) => {
             </Link>
 
             <div className="p-2 text-xs text-gray-300 flex flex-wrap justify-center items-center gap-1 border-b border-b-sky-900/20">
-               
-                
+	
+						<div className="movie-card">
+            <h3>{movie.title || movie.name}</h3>
+            <p>{loading ? "Loading genres..." : genreNames}</p>
+        </div>
             </div>
 
             <div className="p-5">

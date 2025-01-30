@@ -14,8 +14,7 @@ export const IntervalRadio = ({ interval, setInterval, category, setCategory, ti
 				<div className="flex items-center  me-4">
 					<input
 						onChange={() => {
-							setMovies([]);  
-							setTimeout(() => setCategory("movie"), 10); // ✅ Delay category update slightly
+							setCategory("movie"); // ✅ Delay category update slightly
 							setGenreId("");
 						}}
 						id="movie-radio"
@@ -32,8 +31,7 @@ export const IntervalRadio = ({ interval, setInterval, category, setCategory, ti
 					<div className="flex items-center  dark:text-sky-100 text-gray-900">
 						<input
 							onChange={() => {
-								setMovies([]);  
-								setTimeout(() => setCategory("tv"), 10); // ✅ Delay category update slightly
+								setCategory("tv"); // ✅ Delay category update slightly
 								setGenreId("");
 							}}
 							id="tv-radio"

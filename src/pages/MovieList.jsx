@@ -4,6 +4,7 @@ import { GenreList, MovieCard } from "../components";
 import { FetchMovies } from "../utils/FetchMovies";
 import { IntervalRadio } from "../components/IntervalRadio";
 import { useLocation } from "react-router-dom";
+import { useGenresStore } from "../store/useGenresStore";
 
 export const MovieList = (sortCategory) => {
   const [movies, setMovies] = useState([]);
@@ -17,7 +18,11 @@ export const MovieList = (sortCategory) => {
   const location = useLocation();
  
   const trendString = category === "movie" ? "Movies" : "Tv Shows";
-	
+	const { fetchGenres } = useGenresStore();
+
+    useEffect(() => {
+        fetchGenres();
+    }, []);
 
   // Fetch genres once or when category changes
   useEffect(() => {
