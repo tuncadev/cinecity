@@ -1,0 +1,16 @@
+@import "tailwindcss";
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+@layer utilities {
+  .active {
+    @apply bg-green-400 text-gray-900 shadow-md hover:!text-gray-900;
+  }
+	.container {
+		@apply max-w-[1400px] m-auto text-center p-2 sm:py-2 sm:px-0;
+	}
+	.navlink {
+		@apply py-1 px-2 rounded text-xs hover:text-sky-800 hover:shadow-md border-1 border-transparent hover:border-1 hover:border-green-400;
+	}
+
+}
+ 
