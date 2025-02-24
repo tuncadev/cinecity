@@ -20,7 +20,7 @@ export const MovieList = (sortCategory) => {
   const trendString = category === "movie" ? "Movies" : "Tv Shows";
 	const { fetchGenres } = useGenresStore();
 	const [page, setPage] = useState(1);
-
+	const [totalPages, setTotalPages] = useState(1); // Track total pages
   useEffect(() => {
     if (genres.length === 0) {
         fetchGenres();
@@ -28,8 +28,7 @@ export const MovieList = (sortCategory) => {
 }, [category]); 
  
 	const handlePageChange = (newPage) => {
-		console.log(`${newPage} | ${page}`);
-		console.log(`${endpoint}`);
+
     if (newPage < 1) return;
     setPage(newPage);
 };
@@ -51,6 +50,31 @@ useEffect(() => {
 
 	loadGenres();
 }, [category]); //  
+const getPaginationButtons = () => {
+	const pages = [];
+	
+	if (totalPages <= 5) {
+			// Show all pages if there are 5 or fewer
+			for (let i = 1; i <= totalPages; i++) {
+					pages.push(i);
+			}
+	} else {
+			pages.push(1); // Always show first page
+
+			if (page > 3) pages.push("..."); // Ellipsis before current pages
+
+			// Add current page, and 1 before and after
+			for (let i = Math.max(2, page - 1); i <= Math.min(page + 1, totalPages - 1); i++) {
+					pages.push(i);
+			}
+
+			if (page < totalPages - 2) pages.push("..."); // Ellipsis after current pages
+
+			pages.push(totalPages); // Always show last page
+	}
+
+	return pages;
+};
 
 useEffect(() => {
 	// Construct endpoint **without calling setEndpoint inside useEffect**
@@ -70,6 +94,7 @@ useEffect(() => {
 			try {
 					const moviesData = await FetchMovies(finalEndpoint);
 					setMovies(moviesData || []);
+					setTotalPages(moviesData.total_pages > 500 ? 500 : moviesData.total_pages);
 			} catch (error) {
 					console.error("Error fetching movies:", error);
 			} finally {
@@ -138,24 +163,36 @@ useEffect(() => {
 					)}
 				</div>
       )}
-			<div className="flex justify-center mt-6">
-				<button 
-					disabled={page === 1}
-					onClick={() => handlePageChange(page - 1)}
-					className="px-4 py-2 mx-2 bg-gray-700 text-white rounded disabled:opacity-50"
-					>
-						Previous
-				</button>
+			
+			<div className="flex justify-center mt-6 gap-2">
+    <button 
+        disabled={page === 1}
+        onClick={() => setPage(page - 1)}
+        className={`px-3 py-2 bg-gray-700 text-white rounded disabled:opacity-50 ${page === 1 ? "hover:cursor-default" : "hover:cursor-pointer"}`}
+    >
+        Previous
+    </button>
 
-				<span className="text-lg font-semibold mx-4">Page {page}</span>
+    {getPaginationButtons().map((p, index) => (
+        <button
+            key={index}
+            onClick={() => typeof p === "number" && setPage(p)}
+            className={`px-3 py-2 rounded ${page === p ? "bg-blue-500 text-white" : "bg-gray-200 text-gray-800"} ${p !== "..." ? "hover:cursor-pointer" : "hover:cursor-default"}`}
+            disabled={p === "..."}
+        >
+            {p}
+        </button>
+    ))}
 
-				<button 
-						onClick={() => handlePageChange(page + 1)}
-						className="px-4 py-2 mx-2 bg-gray-700 text-white rounded"
-				>
-						Next
-				</button>
-			</div>
-    </section>
+    <button 
+        disabled={page === totalPages}
+        onClick={() => setPage(page + 1)}
+        className={`px-3 py-2 bg-gray-700 text-white rounded disabled:opacity-50 ${page === totalPages ? "hover:cursor-default" : "hover:cursor-pointer"}`}
+    >
+        Next
+    </button>
+</div>
+
+		</section>
   );
 };

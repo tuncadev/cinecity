@@ -39,7 +39,7 @@ const MovieCardComponent = ({ movie, category }) => {
     return (
         <div className="relative max-w-full sm:max-w-[250px] border rounded-lg shadow-sm bg-gray-800 border-gray-700 m-3 hover:shadow-xl hover:shadow-sky-800/60">
 					{sortCategory && (
-						<div className="absolute top-2 left-2  text-xs ">
+						<div className="absolute flex flex-col items-start justify-baseline top-2 left-2 text-xs ">
 							<div className={`
 								${sortCategory === "Top rated" && "bg-red-500 text-gray-100" } 
 								${sortCategory === "Popular" && "bg-amber-500 text-gray-900"} 
@@ -47,10 +47,10 @@ const MovieCardComponent = ({ movie, category }) => {
 								py-1 px-4 rounded`}>
 								{sortCategory}
 							</div>
-							<div className=" mt-1 text-left px-4 rounded bg-sky-200 text-gray-800">
-								<i className="fa-solid fa-star mr-2 text-amber-500 dark:text-sky-100"></i> 
-								{movie.vote_average} 
-								<span className="text-[10px]"> ({movieVotes} votes)</span></div>
+							<div className=" mt-1 text-left py-1 px-4 rounded bg-sky-200 dark:bg-sky-800 text-gray-800">
+								<i className="fa-solid fa-star mr-2 text-amber-500 dark:text-amber-400"></i> 
+								<span className="text-[10px] dark:text-gray-50">{movie.vote_average} </span>
+								<span className="text-[10px] dark:text-gray-50"> ({movieVotes} votes)</span></div>
 						</div>
 
 					)}
