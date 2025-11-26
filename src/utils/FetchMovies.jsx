@@ -1,7 +1,7 @@
 import React from 'react';
 
 export const FetchMovies = async (endpoint) => {
-  const apiKey = import.meta.env.VITE_SOME_KEY; // Keep API key logic the same
+  const apiKey = import.meta.env.VITE_TOKEN; 
 	const endUrl = import.meta.env.VITE_FETCH_URL;
  
 	const endPointUrl = endUrl + "/" + endpoint;
