@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "start": "start --hostname 127.1.6.199",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview"
