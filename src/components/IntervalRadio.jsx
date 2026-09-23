@@ -1,9 +1,5 @@
-import React from 'react'
-import { useEffect, useState } from "react";
-import { Link } from 'react-router-dom';
-export const IntervalRadio = ({ interval, setInterval, category, setCategory, title, genreId, setGenreId, setMovies }) => {
+export const IntervalRadio = ({ interval, setInterval, category, setCategory, genreId, setGenreId }) => {
  
-	const [hidden, setHidden] = useState("hidden");
 	const isUpcoming = location.pathname === "/movies/upcoming";
  
 	return (

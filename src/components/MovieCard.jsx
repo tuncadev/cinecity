@@ -1,15 +1,12 @@
-import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import defaultThumb from "../assets/images/default-thumb.jpg";
 
 import useFavorites from "../hooks/useFavorites";
-import React, { memo } from "react";
+import { memo } from "react";
 import { useGenresStore } from "../store/useGenresStore";
 
 const MovieCardComponent = ({ movie, category }) => {
-    const { favorites, toggleFavorite, isFavorite } = useFavorites();
-		const validId = movie?.id ? movie.id : null;
-		const validCategory = category || "movie";
+    const { toggleFavorite, isFavorite } = useFavorites();
 		
 		const movieVotes = movie?.vote_count ? movie.vote_count : "";
 		const { movieGenres, tvGenres, loading } = useGenresStore();

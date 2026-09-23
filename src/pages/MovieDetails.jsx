@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams, useLocation, Link } from "react-router-dom";
 import { FetchMovies } from "../utils/FetchMovies";
 import defaultThumb from "../assets/images/default-thumb.jpg"
@@ -6,7 +6,7 @@ import useFavorites from "../hooks/useFavorites";
 
 export const MovieDetails = () => {
 	
-	const { favorites, toggleFavorite, isFavorite } = useFavorites();
+	const { toggleFavorite, isFavorite } = useFavorites();
 	const getPosterPath = (posterPath) => {
 		return posterPath
 			? `https://image.tmdb.org/t/p/w300${posterPath}`

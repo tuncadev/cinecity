@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { FetchMovies } from "../utils/FetchMovies";
 
-export const GenreList = ({ genres, genreId, setGenreId, category, setIsLoading, setMovies, setTitle, title, endpoint, setEndpoint }) => {
+export const GenreList = ({ genres, genreId, setGenreId, category, setIsLoading, setMovies, setTitle, endpoint, setEndpoint }) => {
 
   const location = useLocation(); // Get current route
 

@@ -1,0 +1,104 @@
+name: Build and deploy Cinecity
+on:
+  push:
+    branches: [refactored]
+  pull_request:
+    branches: [refactored]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cinecity-${{ github.event_name == 'pull_request' && github.ref || 'production' }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Build
+        env:
+          VITE_TOKEN: ${{ secrets.VITE_TOKEN }}
+          VITE_FETCH_URL: ${{ secrets.VITE_FETCH_URL }}
+        run: npm run build
+      - name: Package release
+        run: |
+          test -f dist/index.html -a -f dist/.htaccess
+          printf '%s\n' "$GITHUB_SHA" > dist/REVISION
+          tar -C dist -czf "$GITHUB_SHA.tar.gz" .
+          sha256sum "$GITHUB_SHA.tar.gz" > "$GITHUB_SHA.sha256"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cinecity-release
+          path: |
+            ${{ github.sha }}.tar.gz
+            ${{ github.sha }}.sha256
+          retention-days: 14
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/refactored'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    env:
+      SSHPASS: ${{ secrets.SSH_PASSWORD }}
+      SSH_HOST: citymody.ftp.tools
+      SSH_USER: citymody
+      SITE_URL: https://cinecity.tunca.site
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: cinecity-release
+      - name: Check deployment secrets
+        env:
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+          VITE_TOKEN: ${{ secrets.VITE_TOKEN }}
+          VITE_FETCH_URL: ${{ secrets.VITE_FETCH_URL }}
+        run: |
+          for name in SSHPASS SSH_KNOWN_HOSTS VITE_TOKEN VITE_FETCH_URL; do
+            test -n "${!name}" || { echo "Missing secret for $name" >&2; exit 1; }
+          done
+      - name: Configure verified SSH host keys
+        env:
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          command -v sshpass >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y sshpass; }
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+          printf 'Host *\n  StrictHostKeyChecking yes\n  ConnectTimeout 15\n  NumberOfPasswordPrompts 1\n' > ~/.ssh/config
+      - name: Upload immutable artifact
+        run: |
+          sshpass -e ssh "$SSH_USER@$SSH_HOST" 'install -d -m 700 /home/citymody/tunca.site/cinecity-incoming'
+          sshpass -e scp "$GITHUB_SHA.tar.gz" "$GITHUB_SHA.sha256" "$SSH_USER@$SSH_HOST:/home/citymody/tunca.site/cinecity-incoming/"
+      - name: Activate release
+        id: activate
+        run: sshpass -e ssh "$SSH_USER@$SSH_HOST" "bash -s -- activate '$GITHUB_SHA'" < deployment/activate-release.sh
+      - name: Verify live site
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            revision="$(curl --fail --silent --show-error --max-time 15 "$SITE_URL/REVISION" || true)"
+            if [ "$revision" = "$GITHUB_SHA" ] &&
+               curl --fail --silent --show-error --max-time 15 --output /dev/null "$SITE_URL/" &&
+               curl --fail --silent --show-error --max-time 15 --output /dev/null "$SITE_URL/movies/popular"; then
+              exit 0
+            fi
+            sleep 10
+          done
+          echo 'Live site did not serve the new release.' >&2
+          exit 1
+      - name: Restore previous release after deployment failure
+        if: failure() && steps.activate.outcome == 'success'
+        run: |
+          result="$(sshpass -e ssh "$SSH_USER@$SSH_HOST" "bash -s -- rollback '$GITHUB_SHA'" < deployment/activate-release.sh)"
+          echo "$result"
+          [ "$result" = rollback-completed ] || [ "$result" = nothing-to-rollback ]

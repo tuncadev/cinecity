@@ -3,7 +3,7 @@ import defaultThumb from "../assets/images/default-thumb.jpg";
 import useFavorites from "../hooks/useFavorites";
 
 export const FavoritesCard = ({ movie, category, onRemove }) => {
-    const { toggleFavorite, isFavorite, favorites } = useFavorites();
+    const { toggleFavorite, isFavorite } = useFavorites();
 
     const getPosterPath = (posterPath) => {
         return posterPath ? `https://image.tmdb.org/t/p/w400${posterPath}` : defaultThumb;

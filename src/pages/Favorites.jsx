@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import useFavorites from "../hooks/useFavorites";
 import { FetchMovies } from "../utils/FetchMovies";
 import { FavoritesCard } from "../components/FavoritesCard";

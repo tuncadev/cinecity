@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useLocation, Link } from "react-router-dom";
 import { FetchMovies } from "../utils/FetchMovies";
 import defaultThumb from "../assets/images/default-thumb.jpg"
@@ -62,7 +62,7 @@ export const Search = () => {
   return (
     <section className="pb-10">
 			<div className="border-b border-b-gray-200 dark:border-b-gray-700 py-2 max-w-[1000px] m-auto">
-      	<h1 className="font-semibold text-3xl dark:text-white">Search Results for: <span className="text-indigo-800 dark:text-indigo-100">"{query}"</span></h1>
+      	<h1 className="font-semibold text-3xl dark:text-white">Search Results for: <span className="text-indigo-800 dark:text-indigo-100">&quot;{query}&quot;</span></h1>
 			</div>
 			<div className="py-4 flex  max-w-[1200px] m-auto items-center">
 				<input 

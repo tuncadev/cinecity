@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { GenreList, MovieCard } from "../components";
 import { FetchMovies } from "../utils/FetchMovies";
 import { IntervalRadio } from "../components/IntervalRadio";
-import { Link, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { useGenresStore } from "../store/useGenresStore";
 
 export const MovieList = (sortCategory) => {
@@ -26,12 +26,7 @@ export const MovieList = (sortCategory) => {
         fetchGenres();
     }
 }, [category]); 
- 
-	const handlePageChange = (newPage) => {
 
-    if (newPage < 1) return;
-    setPage(newPage);
-};
 useEffect(() => {
 	setPage(1); //   Reset page to 1 when changing category or menu
 }, [category, genreId, location.pathname]); //   Triggers reset when these change

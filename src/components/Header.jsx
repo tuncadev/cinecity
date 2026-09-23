@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react'
-import { Link, Navigate, NavLink, useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react'
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import Logo from "../assets/images/logo-tuncatech.png"
 
-export const Header = (setCategory, setSortCategory) => {
+export const Header = (setCategory) => {
 
 	const [hidden, setHidden] = useState("hidden");
 	const [searchTerm, setSearchTerm] = useState("");
